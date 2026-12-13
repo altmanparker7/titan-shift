@@ -63,13 +63,18 @@ static DWORD WINAPI WatchThread(LPVOID) {
     }
     return 0;
 }
+static bool ByThisVersion(const char* path) {               // both marker files carry the version that wrote them
+    FILE* f = nullptr; char b[400] = {}; if (fopen_s(&f, path, "rb") || !f) return false; fread(b, 1, sizeof(b) - 1, f); fclose(f); return strstr(b, kVersion) != nullptr;
+}
 static void PlainCheck() {                                  // at the start: did the last transformation ever finish?
     const char* mark = DataPath("TitanShift.transforming"); const char* flag = DataPath("TitanShift.plain");
     if (GetFileAttributesA(mark) != INVALID_FILE_ATTRIBUTES) {
         FILE* f = nullptr;
-        if (!fopen_s(&f, flag, "wb") && f) { fputs("Titan Shift wrote this because a transformation froze or closed the game.\r\nWhile this file is here: no hand bite, no camera scene, no lightning.\r\nDelete it to get the full transformation back.\r\n", f); fclose(f); }
+        if (ByThisVersion(mark) && !fopen_s(&f, flag, "wb") && f) { fprintf(f, "Titan Shift %s wrote this because a transformation froze or closed the game.\r\nWhile this file is here: no hand bite, no camera scene, no lightning.\r\nDelete it to get the full transformation back.\r\n", kVersion); fclose(f); }
         DeleteFileA(mark); Log("safe mode: the last transformation never finished (the game froze or closed during it)");
     }
+    // A switch set by an older version is dropped: what froze there may be fixed, so the full transformation is tried again.
+    if (GetFileAttributesA(flag) != INVALID_FILE_ATTRIBUTES && !ByThisVersion(flag) && DeleteFileA(flag)) Log("safe mode: off again, it was set by an older version of the mod");
     const bool kept = GetFileAttributesA(flag) != INVALID_FILE_ATTRIBUTES; if (kept) g_plain = 1;
     if (g_plain) { g_thumb = 0; g_sceneOn = 0; Log("safe mode: the plain transformation (no hand bite, camera scene or lightning)%s", kept ? "; delete TitanShift.plain to get the full one back" : ", as set in TitanShift.ini"); }
 }

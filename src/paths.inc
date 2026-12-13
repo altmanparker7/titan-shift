@@ -1,7 +1,7 @@
 // Where the mod keeps its files. Nothing here is a fixed path of one PC.
 //   released file (TITAN_RELEASE): <folder of AOT3.exe>\TitanShift\ ; if that folder cannot be written, %LOCALAPPDATA%\TitanShift\
 //   development build:             the folder above the DLL (mod\out\x.dll -> mod\)
-static const char* kVersion = "1.1.3";
+static const char* kVersion = "1.1.4";
 #ifdef TITAN_RELEASE
 static const bool  kDevTools = false;             // no test keys (F6 - F9), no named events, no script
 static const char* kLogName  = "TitanShift.log";

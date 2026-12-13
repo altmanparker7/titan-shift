@@ -1,6 +1,6 @@
 # Known issues and wishes
 
-Version 1.1.3. Pick one and send a fix.
+Version 1.1.4. Pick one and send a fix.
 
 ## Bugs
 
@@ -9,10 +9,13 @@ Version 1.1.3. Pick one and send a fix.
   the game: section "the ears" in `src/dllmain.cpp` (development builds only, script command `ears 45`). Someone needs
   to try it, then switch it on for release builds.
 - **Armored Titan**: a rock-fall sound can keep going while he stands still. Cause not found.
-- **Freeze or crash when transforming** for some players. Not reproduced, cause not proven. `TitanShift.log` records
+- **Freeze or crash when transforming** for some players. A player traced a freeze to one white flash effect (312);
+  1.1.4 no longer uses it. Not reproduced by the author, so reports after 1.1.4 are wanted: `TitanShift.log` records
   where the game stopped (`src/hang.inc`). `PlainTransform=1` skips the bite, camera scene and lightning.
-- **War Hammer Predecessor**: weapons missing from the hands. 1.1.3 has a change for it that is not confirmed in the
-  game. There is also a report about his feet.
+- **War Hammer Predecessor**: players confirm the weapons show in his hands since 1.1.3. There is also a report about
+  his feet.
+- **Fight with Zeke, Reiner and Bertolt**: a report of enemies that cannot be killed, and "Cut Reiner's Legs" not
+  progressing. Not looked into.
 - **Chapter 7, the fight with Reiner**: the Attack Titan's AI breaks with the mod loaded.
 - **A story mission with a wall breach** says the Titan cannot be loaded there (reported on an older version).
 - **Colossal Titan**: one report of dying when changing back. Not looked into.

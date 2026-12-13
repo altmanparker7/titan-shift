@@ -1,8 +1,9 @@
 // The transformation strike made of the game's own effects, in the world itself (NOTES 53): 1172 = a burst of yellow lightning with branches (about 2.6 m across at size 1, lasts a quarter of a second), 488 = the great white blast with
-// its shock wave, 1131 = dark cloud with white lightning inside (from the Colossal Titan's own list), 1082-1085 = thick pale smoke thrown up from the ground, 1031 / 1033 / 1034 = rising steam, 312 = white flare. All found by looking at every number.
+// its shock wave, 1131 = dark cloud with white lightning inside (from the Colossal Titan's own list), 1082-1085 = thick pale smoke thrown up from the ground, 1031 / 1033 / 1034 = rising steam, 312 = white flare (no longer used: it froze the game on some PCs,
+// traced by a player in Nexus bug report 1192091). All found by looking at every number.
 // g_plain (NOTES 74): the transformation without hand bite, camera scene and lightning; on after one that never finished (hang.inc) or by PlainTransform=1.
 static volatile LONG g_plain = 0; static volatile DWORD g_markDue = 0;
-static void TfMarkOn() { g_markDue = 0; HANDLE f = CreateFileA(DataPath("TitanShift.transforming"), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr); if (f != INVALID_HANDLE_VALUE) CloseHandle(f); }
+static void TfMarkOn() { g_markDue = 0; HANDLE f = CreateFileA(DataPath("TitanShift.transforming"), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr); if (f != INVALID_HANDLE_VALUE) { DWORD n; WriteFile(f, kVersion, (DWORD)strlen(kVersion), &n, nullptr); CloseHandle(f); } }
 static void TfMarkDone() { g_markDue = (GetTickCount() + 8000) | 1; }      // the watcher takes the marker away 8 s later, when the lightning is over too
 static float g_stP[3] = {}, g_stF[2] = { 0.f, 1.f }, g_stH = 2200.f;
 static bool StrikeAt(uint8_t* c, float H) { __try { if (!c || *(uintptr_t*)(c + 0x8d0) != g_base + kRvaComponentVt) return false; memcpy(g_stP, c + 0x60, 12); g_stF[0] = *(float*)(c + 0x70); g_stF[1] = *(float*)(c + 0x78); g_stH = H; return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
@@ -14,7 +15,7 @@ static void StrikeHand(uint8_t* sc) {                          // sparks on the 
 }
 static void StrikeLead(uint8_t* sc, float H, int type) {                 // from the first flash until the Titan stands there (the game needs one to two seconds to make him)
     if (g_plain || !StrikeAt(sc, H)) return; const float S = H / 2200.f, x = g_stP[0], y = g_stP[1], z = g_stP[2];
-    EffAsk(312, x, y + 150.f, z, 0.f, 2.5f * S, 0, 1500); for (int i = 0; i < 6; i++) StBolt(H * (0.12f + 0.52f * i), 0.04f * H, StR(9.f, 12.f) * S, (DWORD)(i * 12));       // the bolt from the sky, all at once
+    EffAsk(1172, x, y + 150.f, z, 0.f, 10.f * S, 0, 700); for (int i = 0; i < 6; i++) StBolt(H * (0.12f + 0.52f * i), 0.04f * H, StR(9.f, 12.f) * S, (DWORD)(i * 12));       // the bolt from the sky, all at once
     for (int i = 0; i < 5; i++) StBolt(H * (0.25f + 0.55f * i), 0.06f * H, StR(8.f, 11.f) * S, (DWORD)(170 + i * 14));
     EffAsk(1131, x, y, z, 0.f, 2.2f * S, 60, 5000); EffAsk(1084, x, y, z, 0.f, 0.7f * S, 90, 6000); if (H > 5000.f) EffAsk(488, x, y + 0.2f * H, z, 0.f, 0.8f * S, 260, 7000);
     for (int i = 0; i < 26; i++) StBolt(H * StR(0.05f, i % 3 ? 0.9f : 2.2f), 0.16f * H, StR(4.f, 9.f) * S, (DWORD)(330 + i * 72));
@@ -35,7 +36,7 @@ static volatile LONG g_nukeM = 250; static uint8_t* g_nukeBy = nullptr; static D
 static void StrikeNuke(uint8_t* e, float H) {
     if (!StrikeAt(e, H)) return; const float S = H / 2200.f, x = g_stP[0], y = g_stP[1], z = g_stP[2], T = 0.68f * H;
     if (!g_plain) {      // the Titans still die in plain mode, only the sight of it is left out
-    EffAsk(312, x, y + 0.3f * T, z, 0.f, 7.f * S, 0, 2500); EffAsk(488, x, y + 0.15f * T, z, 0.f, 1.5f * S, 0, 8000); EffAsk(488, x, y + 0.5f * T, z, 1.6f, 1.0f * S, 350, 8000);
+    EffAsk(488, x, y + 0.15f * T, z, 0.f, 1.5f * S, 0, 8000); EffAsk(488, x, y + 0.5f * T, z, 1.6f, 1.0f * S, 350, 8000);
     for (int i = 0; i < 4; i++) { const float a = i * 1.571f + 0.4f; EffAsk(1090, x + cosf(a) * 0.18f * H, y + T * (0.1f + 0.12f * i), z + sinf(a) * 0.18f * H, a, 1.6f * S, (DWORD)(60 + i * 110), 5000); }
     for (int r = 0; r < 3; r++) for (int i = 0; i < 6; i++) { const float a = i * 1.0472f + r * 0.52f, d = 3500.f + 4500.f * r; EffAsk(i & 1 ? 1083 : 1085, x + cosf(a) * d, y, z + sinf(a) * d, a, (0.55f + 0.15f * r) * S, (DWORD)(120 + 300 * r), 6500); }
     for (int i = 0; i < 6; i++) EffAsk(i & 1 ? 1084 : 1083, x + StR(-0.04f, 0.04f) * H, y + T * (0.35f + 0.33f * i), z + StR(-0.04f, 0.04f) * H, StR(0.f, 6.f), 0.9f * S, (DWORD)(350 + i * 330), 9000);      // the stem
