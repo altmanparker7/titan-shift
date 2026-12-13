@@ -1,0 +1,16 @@
+name: build
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Only checks that the code compiles. The DLL is deliberately not uploaded: nobody should run an unreviewed build.
+      - run: powershell -ExecutionPolicy Bypass -File release.ps1
